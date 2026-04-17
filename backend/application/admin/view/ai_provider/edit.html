@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{:isset($provider) ? '编辑' : '添加'}AI 服务商</title>
+    <link rel="stylesheet" href="/static/admin/css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1>{:isset($provider) ? '编辑' : '添加'}AI 服务商</h1>
+    </div>
+    
+    <form method="post" action="{:isset($provider) ? url('admin/ai.provider/edit', ['id' => $provider.id]) : url('admin/ai.provider/add')}" class="form-horizontal">
+        
+        <div class="form-group">
+            <label class="control-label">服务商代码 *</label>
+            <div class="form-controls">
+                <input type="text" name="provider_code" class="form-control" 
+                       value="{:isset($provider) ? $provider.provider_code : ''}" 
+                       {:isset($provider) ? 'disabled' : ''} required>
+                {if isset($provider)}
+                <small class="help-block">服务商代码不可修改</small>
+                {else}
+                <small class="help-block">例如：aliyun, baidu, tencent</small>
+                {/if}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">服务商名称 *</label>
+            <div class="form-controls">
+                <input type="text" name="provider_name" class="form-control" 
+                       value="{:isset($provider) ? $provider.provider_name : ''}" required>
+                <small class="help-block">例如：阿里云百炼、百度文心一言</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">API 基础 URL *</label>
+            <div class="form-controls">
+                <input type="url" name="base_url" class="form-control" 
+                       value="{:isset($provider) ? $provider.base_url : ''}" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">API Key *</label>
+            <div class="form-controls">
+                <input type="text" name="api_key" class="form-control" 
+                       value="{:isset($provider) ? $provider.api_key : ''}" 
+                       placeholder="{:isset($provider) ? '留空则保持不变' : ''}">
+                {if isset($provider)}
+                <small class="help-block">当前值：{$provider.api_key}，如需修改请输入新值</small>
+                {/if}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">API Secret</label>
+            <div class="form-controls">
+                <input type="text" name="api_secret" class="form-control" 
+                       value="{:isset($provider) ? $provider.api_secret : ''}"
+                       placeholder="{:isset($provider) ? '留空则保持不变' : ''}">
+                <small class="help-block">百度/腾讯需要，阿里云不需要</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">权重</label>
+            <div class="form-controls">
+                <input type="number" name="weight" class="form-control" 
+                       value="{:isset($provider) ? $provider.weight : 0}" min="0" max="100">
+                <small class="help-block">0-100，权重越高被选中的概率越大</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">日调用限额</label>
+            <div class="form-controls">
+                <input type="number" name="daily_limit" class="form-control" 
+                       value="{:isset($provider) ? $provider.daily_limit : 0}" min="0">
+                <small class="help-block">0 表示不限制</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">月度预算</label>
+            <div class="form-controls">
+                <input type="number" step="0.01" name="monthly_budget" class="form-control" 
+                       value="{:isset($provider) ? $provider.monthly_budget : 0}" min="0">
+                <small class="help-block">单位：元，0 表示不限制</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="control-label">状态</label>
+            <div class="form-controls">
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="enabled" value="1" 
+                           {:isset($provider) && $provider.enabled ? 'checked' : ''}> 启用
+                </label>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="form-controls">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{:url('admin/ai.provider/index')}" class="btn btn-default">取消</a>
+            </div>
+        </div>
+        
+    </form>
+</div>
+</body>
+</html>

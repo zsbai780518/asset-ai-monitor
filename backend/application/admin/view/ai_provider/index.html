@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 服务商管理 - 企业数字资产监控系统</title>
+    <link rel="stylesheet" href="/static/admin/css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1>AI 服务商管理</h1>
+        <a href="{:url('admin/ai.provider/add')}" class="btn btn-primary">添加服务商</a>
+    </div>
+    
+    <div class="alert alert-info">
+        <strong>提示：</strong> 配置 AI 服务商后，系统将自动调用 AI 进行风险分析和报告生成。
+        建议优先启用阿里云百炼，其他服务商作为备用。
+    </div>
+    
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>服务商代码</th>
+                <th>服务商名称</th>
+                <th>API 地址</th>
+                <th>API Key</th>
+                <th>权重</th>
+                <th>状态</th>
+                <th>今日调用</th>
+                <th>熔断状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {volist name="list" id="vo"}
+            <tr>
+                <td>{$vo.provider_code}</td>
+                <td>{$vo.provider_name}</td>
+                <td><small>{$vo.base_url}</small></td>
+                <td><code>{$vo.api_key}</code></td>
+                <td>{$vo.weight}%</td>
+                <td>
+                    {if $vo.enabled}
+                    <span class="badge badge-success">已启用</span>
+                    {else}
+                    <span class="badge badge-secondary">已禁用</span>
+                    {/if}
+                </td>
+                <td>{$vo.today_calls}</td>
+                <td>
+                    {if $vo.circuit_breaker}
+                    <span class="badge badge-danger">熔断中</span>
+                    {else}
+                    <span class="badge badge-success">正常</span>
+                    {/if}
+                </td>
+                <td>
+                    <a href="{:url('admin/ai.provider/edit', ['id' => $vo.id])}" class="btn btn-sm btn-primary">编辑</a>
+                    <button type="button" class="btn btn-sm btn-info" onclick="testProvider({$vo.id})">测试</button>
+                    <button type="button" class="btn btn-sm btn-warning" onclick="toggleProvider({$vo.id}, {$vo.enabled})">
+                        {$vo.enabled ? '禁用' : '启用'}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteProvider({$vo.id})">删除</button>
+                </td>
+            </tr>
+            {/volist}
+        </tbody>
+    </table>
+    
+    {if empty($list)}
+    <div class="alert alert-warning">
+        暂无服务商配置，请 <a href="{:url('admin/ai.provider/add')}">添加服务商</a>
+    </div>
+    {/if}
+</div>
+
+<script src="/static/admin/js/jquery.min.js"></script>
+<script>
+function testProvider(id) {
+    if (!confirm('确定要测试该服务商的连接吗？')) return;
+    
+    $.post('{:url("admin/ai.provider/test")}', {id: id}, function(res) {
+        alert(res.msg);
+    });
+}
+
+function toggleProvider(id, enabled) {
+    var action = enabled ? '禁用' : '启用';
+    if (!confirm('确定要' + action + '该服务商吗？')) return;
+    
+    $.post('{:url("admin/ai.provider/toggle")}', {id: id}, function(res) {
+        alert(res.msg);
+        location.reload();
+    });
+}
+
+function deleteProvider(id) {
+    if (!confirm('确定要删除该服务商吗？此操作不可恢复！')) return;
+    
+    $.post('{:url("admin/ai.provider/delete")}', {id: id}, function(res) {
+        alert(res.msg);
+        location.reload();
+    });
+}
+</script>
+</body>
+</html>

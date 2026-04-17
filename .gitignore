@@ -1,0 +1,34 @@
+# PHP
+*.log
+.phpunit.result.cache
+composer.lock
+
+# ThinkPHP
+runtime/
+public/static/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Sensitive
+config/database.php
+config/ai.local.php
+*.key
+*.pem
+
+# Uploads
+public/uploads/
+public/storage/
+
+# Node (if using frontend build)
+node_modules/
+package-lock.json
